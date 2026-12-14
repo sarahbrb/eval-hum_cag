@@ -635,16 +635,22 @@ async function start(){
   const btn=document.getElementById("gobtn");
   btn.disabled=true; btn.textContent="Vérification…";
   try{
-    const formula=role==="PM"
-      ?`{pm_evaluateur}="${name}"`
-      :`AND({mr_evaluateur}="${name}",{statut}="Complet")`;
-    const resp=await fetch(`${AT_URL}?filterByFormula=${encodeURIComponent(formula)}&fields%5B%5D=cr_id`,{
-      headers:{"Authorization":`Bearer ${AT_TOKEN}`}
-    });
-    const data=await resp.json();
+    // Un CR est soumis pour un évaluateur si SON timestamp existe (la PM pré-remplit mr_evaluateur)
+    const tsField=role==="PM"?"pm_timestamp":"mr_timestamp";
+    const formula=role==="PM"?`{pm_evaluateur}="${name}"`:`{mr_evaluateur}="${name}"`;
+    let records=[], offset=null;
+    do{
+      const resp=await fetch(`${AT_URL}?filterByFormula=${encodeURIComponent(formula)}&fields%5B%5D=cr_id&fields%5B%5D=${tsField}`+(offset?`&offset=${offset}`:""),{
+        headers:{"Authorization":`Bearer ${AT_TOKEN}`}
+      });
+      const data=await resp.json();
+      if(!data.records) throw new Error("Airtable");
+      records.push(...data.records); offset=data.offset||null;
+    }while(offset);
     // Remplacer (pas accumuler) : Airtable fait foi
     submittedCRs={};
-    (data.records||[]).forEach(rec=>{
+    records.forEach(rec=>{
+      if(!rec.fields?.[tsField]) return;
       const crId=rec.fields?.cr_id;
       if(crId){const n=parseInt(crId.replace("CR-",""),10);if(!isNaN(n)&&n>=1) submittedCRs[n-1]=true;}
     });
@@ -1023,7 +1029,7 @@ async function submitCR(){
       let statut="PM_fait";
       if(!isIAA){
         const existing=await atFindRecord(crId,mrName);
-        statut=existing?.fields?.mr_evaluateur?"Complet":"PM_fait";
+        statut=existing?.fields?.mr_timestamp?"Complet":"PM_fait";
       }
       const fields={cr_id:crId,statut,pm_evaluateur:evalName,pm_timestamp:ts,mr_evaluateur:mrName,pm_commentaire:d._cmt_pm||""};
       for(const c of CRITERIA.filter(x=>x.role==="PM")) fields["pm_"+(c.key||c.name)]=toNum(effVal(c,d));
@@ -1039,7 +1045,7 @@ async function submitCR(){
   } else {
     // Si le PM a déjà soumis → Complet, sinon MR_fait
     const existing=await atFindRecord(crId,evalName);
-    const statut=existing?.fields?.pm_evaluateur?"Complet":"MR_fait";
+    const statut=existing?.fields?.pm_timestamp?"Complet":"MR_fait";
     // cr_id obligatoire pour retrouver ce record quand le PM soumettra ensuite
     const fields={cr_id:crId,statut,mr_evaluateur:evalName,mr_timestamp:ts,mr_commentaire:d._cmt_mr||""};
     for(const c of CRITERIA.filter(x=>x.role==="MR")) fields["mr_"+(c.key||c.name)]=toNum(effVal(c,d));

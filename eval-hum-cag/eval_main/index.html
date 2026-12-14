@@ -710,13 +710,19 @@ async function syncSubmitted(){
   try{
     const f=evalRole==="MR"?`{mr_evaluateur}="${evalName}"`:evalRole==="PM"?`{pm_evaluateur}="${evalName}"`:
       `OR({pm_evaluateur}="${evalName}",{mr_evaluateur}="${evalName}")`;
-    const r=await fetch(`${AT_URL}?filterByFormula=${encodeURIComponent(f)}&fields[]=cr_id`,
-      {headers:{"Authorization":`Bearer ${AT_TOKEN}`}});
-    const data=await r.json();
-    if(!data.records) return;
+    // La PM pré-remplit mr_evaluateur : un CR n'est « soumis » pour un MR que si mr_timestamp existe.
+    const tsField=evalRole==="MR"?"mr_timestamp":"pm_timestamp";
+    let records=[], offset=null;
+    do{
+      const r=await fetch(`${AT_URL}?filterByFormula=${encodeURIComponent(f)}&fields[]=cr_id&fields[]=${tsField}`+(offset?`&offset=${offset}`:""),
+        {headers:{"Authorization":`Bearer ${AT_TOKEN}`}});
+      const data=await r.json();
+      if(!data.records) return;
+      records.push(...data.records); offset=data.offset||null;
+    }while(offset);
     let changed=false;
-    for(const rec of data.records){
-      const crId=rec.fields.cr_id; if(!crId) continue;
+    for(const rec of records){
+      const crId=rec.fields.cr_id; if(!crId||!rec.fields[tsField]) continue;
       const num=parseInt(crId.replace("CR-",""))-1;
       if(myCRs.includes(num)&&!submittedCRs[num]){submittedCRs[num]=true;changed=true;}
     }

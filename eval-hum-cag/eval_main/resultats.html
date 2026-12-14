@@ -220,10 +220,13 @@ function buildIndex(records){
   for(const ev of EVALUATORS) idx[ev]={};
   for(const rec of records){
     const f=rec.fields;
-    const ev=f.pm_evaluateur||f.mr_evaluateur;
     const cr=f.cr_id;
-    if(!ev||!cr) continue;
-    if(idx[ev]) idx[ev][cr]=f;
+    if(!cr) continue;
+    // Un même record peut porter la note PM et la note MR (couple PM↔MR) :
+    // il est rangé sous chaque évaluateur qui a réellement soumis (timestamp présent ; la PM
+    // pré-remplit mr_evaluateur avant que le MR ait noté). Les clés « IAA-<PM> » ne sont pas des évaluateurs.
+    if(f.pm_evaluateur && f.pm_timestamp && idx[f.pm_evaluateur]) idx[f.pm_evaluateur][cr]=f;
+    if(f.mr_evaluateur && f.mr_timestamp && idx[f.mr_evaluateur]) idx[f.mr_evaluateur][cr]=f;
   }
   return idx;
 }

@@ -835,6 +835,7 @@ function renderLeft(){
 function md(txt){
   return txt.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
     .replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>")
+    .replace(/^[ \t]+/gm,m=>"&nbsp;".repeat(m.replace(/\t/g,"    ").length*2)) // garder le retrait des sous-puces
     .split(/\n\n+/).map(p=>`<p>${p.replace(/\n/g,"<br>")}</p>`).join("");
 }
 

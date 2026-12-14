@@ -295,7 +295,7 @@ function renderTable(ev, dataByEv){
       ? ` <span style="font-size:.6rem;padding:1px 5px;border-radius:4px;background:#FDE68A;color:#92400E;margin-left:3px">IAA</span>` : "";
     tbody+=`<tr class="${iaaClass}"><td>${cr}${iaaTag}</td>`;
     for(const c of visCrit) tbody+=`<td>${scoreChip(f?f[fieldKey(c)]:null,c)}</td>`;
-    tbody+=`<td class="cmt-cell">${f?.(f[cmtField]||"")}</td></tr>`;
+    tbody+=`<td class="cmt-cell">${f?(f[cmtField]||""):""}</td></tr>`;
   }
 
   return `<div class="table-wrap"><table><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>`;

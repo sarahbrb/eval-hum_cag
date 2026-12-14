@@ -1,4 +1,4 @@
-<title>Évaluation CAG</title>
+<title>Évaluation OncoCR-FR</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -20,7 +20,7 @@ html,body{height:100%;font-family:"Inter",system-ui,sans-serif;font-size:14px;ba
 .screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
 .reg-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:40px;width:100%;max-width:460px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
 .reg-logo{display:flex;align-items:center;gap:12px;margin-bottom:20px}
-.reg-dot{width:40px;height:40px;background:var(--navy);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0}
+.reg-dot{min-width:40px;height:40px;padding:0 10px;background:var(--navy);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
 .reg-title{font-weight:700;font-size:1.125rem}
 .reg-sub{font-size:.8125rem;color:var(--fg2);margin-top:2px}
 .fg{margin-bottom:18px}
@@ -213,10 +213,10 @@ html,body{height:100%;font-family:"Inter",system-ui,sans-serif;font-size:14px;ba
 <div id="reg" class="screen">
   <div class="reg-card">
     <div class="reg-logo">
-      <div class="reg-dot">CAG</div>
+      <div class="reg-dot">OncoCR-FR</div>
       <div>
         <div class="reg-title">Évaluation humaine · 30 CRs</div>
-        <div class="reg-sub">Phase principale · apertus70b METABRIC conservateur</div>
+        <div class="reg-sub">Phase principale · corpus OncoCR-FR (METABRIC et SEER)</div>
       </div>
     </div>
     <div class="fg">
@@ -252,7 +252,7 @@ html,body{height:100%;font-family:"Inter",system-ui,sans-serif;font-size:14px;ba
 <!-- ── App shell ── -->
 <div id="app" style="display:none">
   <header class="hdr">
-    <span class="hdr-ttl">Évaluation CAG</span>
+    <span class="hdr-ttl">Évaluation OncoCR-FR</span>
     <span class="hdr-role-chip" id="hdr-role-chip"></span>
     <span class="hdr-user" id="hdr-user"></span>
     <div class="hdr-mid"></div>

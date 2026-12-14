@@ -492,7 +492,7 @@ const CRITERIA = [
   {name:"Clarté & Lisibilité",key:"Synthèse & Lisibilité",role:"MR",scale:"1-4",q:"Le texte est-il fluide, concis et adapté au style médical ?\n(lisibilité, concision, absence de répétitions)",
    hint:"Les champs entre crochets (ex. [date], [nom du médecin]) sont des champs de modèle, volontairement laissés vides : ne pas en tenir compte dans l'évaluation de la lisibilité.",
    notes:{"1":"Texte illisible ou clairement non médical.","2":"Texte compréhensible mais avec des maladresses stylistiques.","3":"Texte globalement bien rédigé avec quelques légères imperfections.","4":"Texte naturel, fluide et parfaitement adapté."}},
-  {name:"Correspondance profil → CR",role:"PM",scale:"1-4",q:"Les champs du profil patient sont-ils présents ET corrects dans le CR ?\n⚠ Avoir le profil patient sous les yeux. Direction Profil → CR uniquement.\nErreur = absence d'un champ attendu OU valeur incorrecte.\nChimio/Hormono \"non\" : absence dans le CR acceptée. Reformulation acceptée.\nEx. : profil \"positifs\" → CR \"ER+\" ✓ ; profil \"négatifs\" → CR \"HER2−\" ✓",
+  {name:"Correspondance profil → CR",role:"PM",scale:"1-4",q:"Les champs du profil patient sont-ils présents ET corrects dans le CR ?\n⚠ Avoir le profil patient sous les yeux. Direction Profil → CR uniquement.\nErreur = absence d'un champ attendu OU valeur incorrecte.\nChamp \"non renseigné\" : erreur si le CR lui attribue une valeur ; absence ou mention \"non connu\" acceptée.\nChimio/Hormono \"non\" : absence dans le CR acceptée. Reformulation acceptée.\nEx. : profil \"positifs\" → CR \"ER+\" ✓ ; profil \"négatifs\" → CR \"HER2−\" ✓",
    hint:"Compter le nombre d'erreurs (absences + inexactitudes) parmi les champs du profil. Le nombre d'erreurs correspondant à chaque note est calculé ci-dessous pour ce profil.",
    get notes(){return correspNotes(window.profileFieldCount||17);}},
   {name:"Impression globale",role:"MR",scale:"1-4",q:"Quelle est votre impression globale ?\nCe CR est-il acceptable pour une utilisation clinique ?",
@@ -822,8 +822,9 @@ async function loadSubmittedAnswers(idx){
 function renderLeft(){
   const cr=CRS[cur];
   const lines=(cr.profile_text||"").split("\n").filter(Boolean);
-  // Correspondance profil → CR : les champs « non renseigné » sont ignorés (règle de la grille)
-  window.profileFieldCount=lines.filter(l=>!/:\s*non renseign/i.test(l)).length;
+  // Correspondance profil → CR : tous les champs du profil comptent, y compris « non renseigné »
+  // (erreur si le CR attribue une valeur à un champ non renseigné)
+  window.profileFieldCount=lines.length;
   document.getElementById("prof-grid").innerHTML=lines.map(l=>{
     const [k,...rest]=l.split(" : ");
     return `<div class="pk">${k}</div><div class="pv">${rest.join(" : ")}</div>`;
